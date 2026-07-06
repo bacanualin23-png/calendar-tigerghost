@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evenimente Metin2 Tigerghost</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&display=swap');
+
+:root {
+    --gold: #ffd700;
+    --gold-dark: #c5a059;
+    --border-gold: rgba(197, 160, 89, 0.4);
+    --text-gold: #ffd700;                    
+    --text-light: #f5f5f5;                   
+    --bg: #050505;
+    --card-bg: rgba(15, 15, 15, 0.65);
+    --text: #f5f5f5;
+    --glow: 0 0 10px rgba(255, 215, 0, .5), 0 0 20px rgba(255, 215, 0, .25);
+}
+
+/* =========================================
+   1. SCROLLBAR PERSONALIZAT
+   ========================================= */
+::-webkit-scrollbar {
+    width: 12px;
+}
+::-webkit-scrollbar-track {
+    background: #050505;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-gold);
+    border-radius: 10px;
+    border: 3px solid #050505;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-dark);
+}
+
+body {
+    font-family: 'Orbitron', sans-serif;
+    background: #050505;
+    color: var(--text);
+    min-height: 80vh;
+    margin: 0;
+    padding: 35px;
+}
+
+/* =========================================
+   2. STILURI PENTRU FILTRE
+   ========================================= */
+.filters-wrapper {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.filters-title {
+    font-size: 12px;
+    color: var(--text-gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+.filters-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+.filter-btn {
+    background: rgba(20, 15, 10, 0.8);
+    border: 1px solid var(--border-gold);
+    color: var(--text-light);
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+.filter-btn:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+.filter-btn.active {
+    background: linear-gradient(135deg, #ffd700, #c5a059);
+    color: #000;
+    border-color: var(--gold);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+/* Clasa pentru zilele care nu corespund filtrului */
+.day-box.dimmed, .day-box-now.dimmed {
+    opacity: 0.15;
+    filter: grayscale(80%);
+    transform: scale(0.98);
+    pointer-events: none; /* Dezactivează hover-ul pe ele */
+}
+
+/* =========================================
+   3. BUTON GENERARE POZĂ
+   ========================================= */
+.btn-container {
+    text-align: center;
+    margin-bottom: 25px;
+}
+.btn-generate {
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(135deg, #ffd700, #c5a059);
+    color: #000;
+    border: 2px solid #ffd700;
+    padding: 12px 30px;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    transition: all 0.25s ease;
+}
+.btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+    background: linear-gradient(135deg, #fffb00, #ffd700);
+}
+
+#capture-zone {
+    padding: 20px;
+    background: linear-gradient(rgba(0,0,0,.93), rgba(0,0,0,.80)), url('fundal.png') center/cover fixed;
+    border-radius: 20px;
+}
+
+.day-box {
+    background: rgba(15, 15, 15, 0.75);
+    border: 1px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 0 5px rgba(197, 160, 89, 0.4), 0 0 15px rgba(197, 160, 89, 0.15);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    min-height: 140px;
+    box-sizing: border-box;
+    transition: transform 0.3s ease, border-color 0.3s ease, opacity 0.4s ease, filter 0.4s ease;
+    position: relative; 
+}
+.day-box:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), 0 0 40px rgba(255, 215, 0, 0.15);
+    z-index: 5;
+}
+
+.day-box.box-speciala, .day-box-now {
+    border: 1px solid #ffd700 !important;
+    background: rgba(35, 20, 0, 0.8) !important;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3), inset 0 0 10px rgba(255, 215, 0, 0.1) !important;
+    border-radius: 14px !important;
+    transition: all 0.4s ease;
+}
+
+.day-box.today, .day-box-now.today {
+   border-color: #ff4500 !important; 
+   box-shadow: 0 0 15px rgba(255, 69, 0, 0.6), inset 0 0 10px rgba(255, 69, 0, 0.2) !important;
+   transform: scale(1.02);
+}
+.day-box.today .day-title, .day-box-now.today .day-title {
+    color: #ff4500;
+}
+.day-box.today::after, .day-box-now.today::after {
+    content: "AZI";
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ff4500;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(110px, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+@media (max-width: 1200px) { .calendar-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 600px) { .calendar-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.mini-grid {
+    display: flex !important;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px auto 0 auto;
+}
+
+.mini-grid .day-box, .mini-grid .day-box-now {
+    flex: 0 1 140px;
+    min-width: 120px;
+    min-height: 140px;
+}
+
+.day-title {
+    text-align: center;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    font-weight: bold;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+}
+.day-date {
+    color: var(--text-gold);
+    display: block;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.event-slot {
+    border: 1px solid #4a3b23;
+    border-radius: 8px; 
+    background-color: rgba(0, 0, 0, 0.4);
+    margin-top: 6px;
+    padding: 4px;
+    min-height: 65px;         
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    font-size: 9px;
+    text-align: center;
+    position: relative;
+    padding-top: 18px;        
+}
+
+/* =========================================
+   4. ESTETICĂ IMAGINI & TOOLTIPS
+   ========================================= */
+.event-slot img {
+    max-width: 100%;
+    max-height: 40px;        
+    object-fit: contain;
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+}
+/* Efect Zoom la hover pe imagine */
+.day-box:not(.dimmed) .event-slot img:hover {
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7));
+}
+
+/* Stil pentru Fereastra Tooltip (Hover pe eveniment) */
+.event-slot::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%; /* Apare deasupra */
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(5, 5, 5, 0.95);
+    color: #ffd700;
+    padding: 6px 12px;
+    border: 1px solid #c5a059;
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: 'Orbitron', sans-serif;
+    white-space: nowrap;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 15px rgba(0,0,0,0.8), 0 0 5px rgba(197, 160, 89, 0.4);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+/* Afișare tooltip la hover, doar dacă căsuța NU e ascunsă de filtru */
+.day-box:not(.dimmed) .event-slot:hover::after, 
+.day-box-now:not(.dimmed) .event-slot:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-5px);
+}
+
+.event-slot[data-ora="17:00 - 21:00"]::before { color: #fffb00 !important; }
+.event-slot[data-ora="21:00 - 01:00"]::before { color: #fffb00 !important; }
+.event-slot[data-ora="EVENIMENT GLOBAL"]::before { color: #00ffcc !important; font-size: 11px !important; }
+.event-slot[data-ora="NON-STOP"]::before,
+.event-slot[data-ora="Toată Ziua"]::before { color: #fffb00!important; }
+
+.event-slot::before {
+    content: attr(data-ora); 
+    position: absolute;
+    top: 2px;
+    font-size: 13px;
+    color: #fffb00; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+}
+
+.table-separator {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-gold), transparent);
+    margin: 10px 0;
+}
+
+.special-events-title {
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 6px;
+    color: var(--text-gold);
+    text-transform: uppercase;
+    text-shadow: var(--glow);
+    margin-top: 30px;
+    font-weight: bold;
+    left: 80px;
+    position: relative;
+}
+
+/* Efectul RGB */
+@keyframes rgb-chroma {
+    0% { border-color: #ff0000; box-shadow: 0 0 12px rgba(255, 0, 0, 0.5), inset 0 0 8px rgba(255, 0, 0, 0.1); }
+    20% { border-color: #ff8800; box-shadow: 0 0 12px rgba(255, 136, 0, 0.5), inset 0 0 8px rgba(255, 136, 0, 0.1); }
+    40% { border-color: #00ff00; box-shadow: 0 0 12px rgba(0, 255, 0, 0.5), inset 0 0 8px rgba(0, 255, 0, 0.1); }
+    60% { border-color: #00f0ff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.5), inset 0 0 8px rgba(0, 240, 255, 0.1); }
+    80% { border-color: #0000ff; box-shadow: 0 0 12px rgba(0, 0, 255, 0.5), inset 0 0 8px rgba(0, 0, 255, 0.1); }
+    100% { border-color: #ff00ff; box-shadow: 0 0 12px rgba(255, 0, 255, 0.5), inset 0 0 8px rgba(255, 0, 255, 0.1); }
+}
+.day-box.box-global, .day-box-now.box-global {
+    position: relative;
+    border-color: transparent !important;
+    box-shadow: none !important; 
+}
+.day-box.box-global::before, .day-box-now.box-global::before {
+    content: "";
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border: 2px solid transparent;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: rgb-chroma 5s linear infinite;
+    z-index: 1;
+}
+.day-box.box-global .event-slot[data-ora="EVENIMENT GLOBAL"] {
+    min-height: 80px;
+    padding-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2; 
+}
+    </style>
+</head>
+<body>
+
+    <div class="btn-container">
+        <button class="btn-generate" id="download-btn">SALVEAZĂ CA POZĂ (PNG)</button>
+    </div>
+
+    <!-- NOU: Secțiunea pentru Filtre -->
+    <div class="filters-wrapper">
+        <div class="filters-title">Filtrează Evenimentele</div>
+        <div class="filters-container" id="filter-buttons">
+            <!-- Butoanele vor fi generate automat de script în funcție de ce ai în calendar -->
+        </div>
+    </div>
+
+    <div id="capture-zone">
+        
+        <div class="calendar-grid">
+            <div class="day-box">
+                <div class="day-title">Sâmbătă <span class="day-date">1 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="https://app.netlify.com/projects/calendar-tigerghost/deploys/6a4bb936bd10d0449d437966/Passage Ticket.png" alt="Permis Trecere"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Green Dragon Bean.png" alt="Fasole Verde"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Duminică <span class="day-date">2 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Superstone.png" alt="Super Metinn"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Cor Draconis.png" alt="Cor Draconis"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Luni <span class="day-date">3 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Blessing Scroll.png" alt="Bless"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Small Orison.png" alt="Orison Mic"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Marți <span class="day-date">4 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Reinfore Item B.png" alt="Adauga Bonus"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Fishing Jigsaw.png" alt="Jigsaw"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Miercuri <span class="day-date">5 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Enchant ITEM B.png" alt="Schimba Bonus"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Flame of the Dragon b.png" alt="Flacara"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Joi <span class="day-date">6 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Cor Draconis.png" alt="Cor Draconis"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Nugget (Green).png" alt="Nugget"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Vineri <span class="day-date">7 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Fine Cloth.png" alt="Panza Fina"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Superstone.png" alt="Super metin"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Sâmbătă <span class="day-date">8 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Concentrated Reading.png" alt="Citit Concentrat"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Green Dragon Bean.png" alt="Fasole Verde"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Duminică<span class="day-date">9 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Exorcism Scroll.png" alt="EXO"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Cor Draconis.png" alt="Cor Draconis"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Luni <span class="day-date">10 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Blessing Scroll.png" alt="Bless"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Small Orison.png" alt="Orison Mic"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Marți <span class="day-date">11 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Fishing Jigsaw.png" alt="Jigsaw"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Blessing Marble.png" alt="Bless"></div>
+            </div>
+            
+            <div class="day-box">
+                <div class="day-title">Miercuri <span class="day-date">12 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Teleportation RING.png" alt="Inel tp"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Crimson Ebony box.png" alt="Ebonita	"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Joi <span class="day-date">13 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Passage Ticket.png" alt="Permis Trecere"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Green Dragon BEAN.png" alt="Fasole Verde"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Vineri <span class="day-date">14 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Superstone.png" alt="Super metin"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Cor Draconis.png" alt="COR Draconis"></div>
+            </div>
+            
+            <div class="day-box">
+                <div class="day-title">Sâmbătă <span class="day-date">15 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Fine Cloth.png" alt="Panza Fina"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Nugget (GREEN).png" alt="Nugget"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Duminică <span class="day-date">16 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Concentrated Reading.png" alt="Citit Concentrat"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Exorcism Scroll.png" alt="Exo"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Luni<span class="day-date">17 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Blessing Scroll.png" alt="Bless"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Small Orison.png" alt="Orison Mic"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Marți <span class="day-date">18 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Enchant Item B.png" alt="Schimba Bonus"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Moonlight (normal).png" alt="CL"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Miercuri <span class="day-date">19 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Reinfore Item B.png" alt="Adauga Bonus"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Inventory Expansion.png" alt="Extindere"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Joi <span class="day-date">20 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Green Dragon Bean.png" alt="Fasole Verde"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Superstone.png" alt="Super metin"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Vineri <span class="day-date">21 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Exorcism Scroll.png" alt="Exo"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/cor Draconis.png" alt="cor Draconis"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Sâmbătă <span class="day-date">22 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/FINE Cloth.png" alt="Panza Fina"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Nugget (GREEN).png" alt="Nugget"></div>
+            </div>
+            
+            <div class="day-box">
+                <div class="day-title">Duminică <span class="day-date">23 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Concentrated Reading.png" alt="Citit Concentrat"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Exorcism Scroll.png" alt="Exo"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Luni <span class="day-date">24 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Blessing Scroll.png" alt="Bless"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Small Orison.png" alt="Orison Mic"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Marți <span class="day-date">25 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Crimson Ebony box.png" alt="Ebonita"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/pet book chest.png" alt="cufar pet"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Miercuri <span class="day-date">26 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Reinfore item B.png" alt="Adauga Bonus"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Enchant ITEM b.png" alt="Schimba Bonus"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Joi<span class="day-date">27 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/FINE Cloth.png" alt="Panza Fina"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Concentrated Reading.png" alt="cit Concentrat"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Vineri <span class="day-date">28 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Nugget (GREEN).png" alt="Nugget"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/GREEN Dragon BEAN.png" alt="Fasole Verde"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Sâmbătă <span class="day-date">29 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/FINE Cloth.png" alt="Panza Fina"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/COR Draconis.png" alt="Cor Draconis"></div>
+            </div>
+
+            <div class="day-box">
+                <div class="day-title">Duminică <span class="day-date">30 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Passage Ticket.png" alt="Permis Trecere"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Superstone.png" alt="Super metin"></div>
+            </div> 
+        </div> 
+
+        <hr class="table-separator">
+        
+        <div class="calendar-grid mini-grid">
+            <div class="day-box">
+                <div class="day-title">Luni<span class="day-date">31 August</span></div>
+                <div class="event-slot" data-ora="17:00 - 21:00"><img src="event/Blessing Scroll.png" alt="Bless"></div>
+                <div class="event-slot" data-ora="21:00 - 01:00"><img src="event/Small Orison.png" alt="Orison Mic"></div>
+            </div>
+            
+            <div class="day-box-now">
+                <div class="day-title">Miercuri<span class="day-date">8 August</span></div>
+                <div class="event-slot" data-ora="Prinde Crap"><img src="event/peste.png" alt="Prinde Crap"></div>
+                <div class="event-slot" data-ora="22:00 - 00:00">Pescar</div> 
+            </div>
+
+            <div class="day-box-now">
+                <div class="day-title">Miercuri<span class="day-date">15 August</span></div>
+                <div class="event-slot" data-ora="Event Minerit"><img src="event/minerit1.png" alt="Eveniment Minerit"></div>
+                <div class="event-slot" data-ora="23:00-01:00">Songpa, Daeyami, Miryang</div>
+            </div>
+
+            <div class="day-box-now">
+                <div class="day-title">Sâmbătă & Duminică <span class="day-date">25,26 August</span></div>
+                <div class="event-slot" data-ora="Toată Ziua"><img src="event/orez.png" alt="Festivalul Recoltei"></div>
+                <div class="event-slot" data-ora="NON-STOP">Festivalul Recoltei</div>
+            </div>
+
+            <div class="day-box-now">
+                <div class="day-title">Miercuri<span class="day-date">29 August</span></div>
+                <div class="event-slot" data-ora="Event Minerit"><img src="event/minerit1.png" alt="Eveniment Minerit"></div>
+                <div class="event-slot" data-ora="23:00-01:00">DESERT</div>
+            </div>
+        </div>
+
+        <div class="special-events-title"><img src="event/romania.png" alt="Ro"> Evenimente Aditionale <img src="event/romania.png" alt="Ro"></div>
+    </div> 
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    
+    const toateCutiile = document.querySelectorAll('.day-box, .day-box-now');
+    
+    // ==========================================================
+    // 1. AUTO-GENERARE TOOLTIPS PENTRU ITEME
+    // ==========================================================
+    toateCutiile.forEach(box => {
+        const slots = box.querySelectorAll('.event-slot');
+        slots.forEach(slot => {
+            const img = slot.querySelector('img');
+            // Dacă slotul are o imagine, ia numele din 'alt' și pune-l ca Tooltip
+            if (img && img.alt && img.alt.trim() !== "") {
+                slot.setAttribute('data-tooltip', img.alt);
+            } 
+            // Dacă e doar text (ex: "Pescar", "DESERT"), folosește textul
+            else if (!img && slot.textContent.trim() !== "") {
+                slot.setAttribute('data-tooltip', slot.textContent.trim());
+            }
+        });
+    });
+
+    // ==========================================================
+    // 2. SISTEMUL DE FILTRARE (BUTOANE AUTOMATE)
+    // ==========================================================
+    // Câteva evenimente principale pe care vrem să le filtrăm
+    const filtrePopulare = ["Citit Concentrat", "Cor Draconis", "Fasole Verde", "Jigsaw", "Exo" ,"Adauga Bonus", "Schimba bonus"];
+    const filtruContainer = document.getElementById('filter-buttons');
+    
+    // Creăm butonul "Toate"
+    const btnAll = document.createElement('button');
+    btnAll.className = 'filter-btn active';
+    btnAll.textContent = 'Toate';
+    btnAll.dataset.filter = 'all';
+    filtruContainer.appendChild(btnAll);
+
+    // Creăm butoanele pentru filtrele populare
+    filtrePopulare.forEach(numeFiltru => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.textContent = numeFiltru;
+        btn.dataset.filter = numeFiltru.toLowerCase();
+        filtruContainer.appendChild(btn);
+    });
+
+    // Logica de click pe filtre
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Resetăm butoanele
+            filterButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const filterValue = this.dataset.filter;
+
+            toateCutiile.forEach(box => {
+                if (filterValue === 'all') {
+                    // Dacă selectăm "Toate", scoatem clasa "dimmed" de peste tot
+                    box.classList.remove('dimmed');
+                } else {
+                    // Verificăm dacă măcar o imagine din această zi are 'alt' cu numele filtrului
+                    let contineFiltru = false;
+                    const imagini = box.querySelectorAll('img');
+                    
+                    imagini.forEach(img => {
+                        if (img.alt && img.alt.toLowerCase().includes(filterValue)) {
+                            contineFiltru = true;
+                        }
+                    });
+
+                    // Dacă ziua conține evenimentul căutat, o lăsăm aprinsă. Dacă nu, o întunecăm.
+                    if (contineFiltru) {
+                        box.classList.remove('dimmed');
+                    } else {
+                        box.classList.add('dimmed');
+                    }
+                }
+            });
+        });
+    });
+
+    // ==========================================================
+    // 3. SETĂRI ZILE RGB ȘI ZIUA CURENTĂ
+    // ==========================================================
+    const dataCurenta = new Date();
+    const ziua = dataCurenta.getDate();
+    const luni = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+    const luna = luni[dataCurenta.getMonth()];
+    const textDataAzi = `${ziua} ${luna}`;
+
+    const ziStartGlobal = 0;
+    const ziEndGlobal = 0;
+    const lunaGlobal = "August";
+
+    const zileCuEfectRGB_Principal = ["10 Augus", "8 Augus", "2 Augus"]; 
+    const zileCuEfectRGB_Aditional = ["25,26 Augus"]; 
+
+    toateCutiile.forEach(box => {
+        const dateSpan = box.querySelector('.day-date');
+        
+        if (dateSpan) {
+            const textData = dateSpan.textContent.trim(); 
+            const numarZiua = parseInt(textData.split(' ')[0]);
+            const esteInMiniGrid = box.closest('.mini-grid') !== null;
+
+            // Zile cu efect RGB Global
+            if (!esteInMiniGrid && numarZiua >= ziStartGlobal && numarZiua <= ziEndGlobal && textData.includes(lunaGlobal)) {
+                box.classList.add('box-global'); 
+                box.querySelectorAll('.event-slot').forEach(el => el.remove());
+                const globalSlot = document.createElement('div');
+                globalSlot.className = 'event-slot';
+                globalSlot.setAttribute('data-ora', 'EVENIMENT GLOBAL');
+                box.appendChild(globalSlot);
+            } 
+            // Zile cu efect RGB setate manual
+            else {
+                if (esteInMiniGrid) {
+                    if (zileCuEfectRGB_Aditional.includes(textData)) box.classList.add('box-global');
+                } else {
+                    if (zileCuEfectRGB_Principal.includes(textData)) box.classList.add('box-global');
+                }
+            }
+
+            // Ziua de AZI (se derulează automat doar dacă NU există filtru activ)
+            if (textData === textDataAzi || textData.toLowerCase() === 'toată ziua') {
+                box.classList.add('today');
+                if (textData === textDataAzi && !esteInMiniGrid) {
+                    setTimeout(() => {
+                        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 500); // Mic delay pentru a se încărca pagina complet
+                }
+            }
+        }
+    });
+
+    // ==========================================================
+    // 4. SCRIPT DESCĂRCARE POZĂ
+    // ==========================================================
+    document.getElementById('download-btn').addEventListener('click', () => {
+        const zonaCaptura = document.getElementById('capture-zone');
+        html2canvas(zonaCaptura, {
+            backgroundColor: "#050505",
+            scale: 2,
+            useCORS: true,
+            logging: false
+        }).then(canvas => {
+            const imagineURL = canvas.toDataURL('image/png');
+            const linkDescarcare = document.createElement('a');
+            linkDescarcare.download = 'Calendar-Evenimente-Tigerghost.png';
+            linkDescarcare.href = imagineURL;
+            linkDescarcare.click();
+        }).catch(err => {
+            console.error(err);
+        });
+    });
+});
+</script>
+</body>
+</html>
